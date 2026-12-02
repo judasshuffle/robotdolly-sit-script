@@ -41,7 +41,10 @@ module.exports.create=function(E,L){
             }
             // Include legacy labels still parented directly to the furniture.
             var children=E.Entities.getChildrenIDs(root).concat(E.Entities.getChildrenIDs(s.furniture.id));
-            var markers=children.map(read).filter(function(p){var x=L.data(p);return x&&(x.version===2&&x.kind==='point'&&L.same(p.parentID,root)||L.same(x.controllerID,root));});
+            var markers=children.map(read).filter(function(p){
+                var x=L.data(p);return x&&(x.version===2&&x.kind==='point'&&L.same(p.parentID,root)||L.same(x.controllerID,root)||
+                    x.version===1&&/^Robot Dolly sofa SIT [12]$/.test(p.name)&&L.same(p.parentID,s.furniture.id)&&L.same(x.sofaID,s.furniture.id));
+            });
             var used=[];
             c.seats.forEach(function(seat,i){
                 var marker=markers.filter(function(p){return L.data(p).index===i;})[0];

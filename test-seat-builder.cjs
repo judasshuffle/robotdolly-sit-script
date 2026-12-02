@@ -39,4 +39,16 @@ const layout={count:3,spacing:.6,x:0,height:0,depth:.1,yaw:180};
  assert.equal(r.items.old0.parentID,'old');assert.equal(r.items.old1.parentID,'old');assert.equal(JSON.parse(r.items.old.userData).other,'kept');assert.equal(L.data(r.items.old).version,2);
  assert(!('sofaID' in L.data(r.items.old)),'portable controller stores no absolute furniture ID');
 }
-console.log('Passed: reusable 20 cm cubes, flat markers, persistent layouts, 3-to-1 resizing, manual visibility, cloning, legacy migration, validation and failure cleanup.');
+{
+ const r=scene();
+ // An earlier controller can have been removed while its old labels remain.
+ for(let i=0;i<2;i++)r.items['orphan'+i]={id:'orphan'+i,type:'Text',name:'Robot Dolly sofa SIT '+(i+1),parentID:'model',userData:JSON.stringify({robotdollySit:{version:1,controllerID:'missing',sofaID:'model',index:i}})};
+ const result=r.B.apply('model',{...layout,count:2});
+ assert.equal(r.items.orphan0.parentID,result.controllerID);assert.equal(r.items.orphan1.parentID,result.controllerID);
+ // Duplicate legacy labels are retired only after the current marker edits succeed.
+ r.items.stale={id:'stale',type:'Text',name:'Robot Dolly sofa SIT 1',parentID:'model',userData:JSON.stringify({robotdollySit:{version:1,controllerID:'missing',sofaID:'model',index:0}})};
+ r.items.unrelated={id:'unrelated',type:'Text',name:'Sign',parentID:'model',userData:'{}'};
+ r.B.apply('model',{...layout,count:2});assert(!r.items.stale);assert(r.items.unrelated);
+ assert.equal(r.E.Entities.getChildrenIDs(result.controllerID).length,2);
+}
+console.log('Passed: reusable 20 cm cubes, flat markers, persistent layouts, 3-to-1 resizing, manual visibility, cloning, legacy and orphan migration, validation and failure cleanup.');
