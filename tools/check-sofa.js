@@ -42,8 +42,9 @@
         Script.setTimeout(function(){client.close(true);client=null;},1000);
         Script.setTimeout(function(){
             if(MyAvatar.isSeated()){finish('Stand did not release seat '+(index+1));return;}
+            if(!MyAvatar.collisionsEnabled){finish('Stand left environment collisions disabled for seat '+(index+1));return;}
             if(!posesOK){finish('A pose could not load for seat '+(index+1));return;}
-            results.push({seat:index+1,seated:true,poses:true,stood:true});index++;
+            results.push({seat:index+1,seated:true,poses:true,stood:true,collisions:true});index++;
             if(index===points.length){finish();return;}start();
         },1700);
     }

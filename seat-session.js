@@ -83,7 +83,7 @@ function create(E, changed) {
         if (!f) { tell('That seat no longer exists.'); return false; }
         session = {anchor: anchor, name: anchor.name || 'Personal seat',
             position: A.position, orientation: A.orientation,
-            collisions: A.collisionsEnabled, lean: A.hmdLeanRecenterEnabled};
+            lean: A.hmdLeanRecenterEnabled};
         domain = String(E.location.domainID); owner = String(A.sessionUUID);
         try {
             A.beginSit(f.position, f.rotation); apply(clip);
@@ -97,7 +97,9 @@ function create(E, changed) {
         // Never send an avatar back across a domain change or undo somebody else's parenting.
         var home = returnToStart && String(E.location.domainID) === domain && String(A.sessionUUID) === owner;
         A.endSit(home ? old.position : A.position, home ? old.orientation : A.orientation);
-        A.collisionsEnabled = old.collisions; A.hmdLeanRecenterEnabled = old.lean;
+        // beginSit disables environment collisions. Standing must return to solid
+        // movement, including when an earlier interrupted seat left noclip on.
+        A.collisionsEnabled = true; A.hmdLeanRecenterEnabled = old.lean;
         tell('Standing. Your saved seat adjustment is ready for next time.');
     }
     function update() {

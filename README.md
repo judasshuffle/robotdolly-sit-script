@@ -39,6 +39,8 @@ Native `beginSit` / `endSit` and seated animation role overrides preserve the
 normal head/hand tracking graph. This never uses the full animation override
 which bypasses tracking. Real headset hand alignment still needs a VR test.
 Jump or Ctrl+Shift+S also releases a shared seat, even if the HUD fails to open.
+Standing restores normal wall/environment collisions, including if a previous
+interrupted seat had left walk-through-walls enabled.
 Your normal camera controls stay available while seated, including looking around
 and orbiting your avatar. The body stays anchored independently of the camera.
 

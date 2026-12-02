@@ -29,6 +29,11 @@ function rig() {
         loading: v => loading = v};
 }
 const anchor = {position:{x:3,y:1,z:5},rotation:identity};
+for(const initial of [true,false]){
+    const r=rig();r.A.collisionsEnabled=initial;
+    assert(r.S.start(anchor));assert.equal(r.A.collisionsEnabled,false);
+    r.S.stop(true);assert.equal(r.A.collisionsEnabled,true,'standing restores solid movement even after an interrupted noclip state');
+}
 {
     const r = rig(); assert(r.S.start(anchor));
     assert.deepEqual(Object.keys(r.installed), ['seatedIdle01', 'seatedTalk02']);
@@ -38,7 +43,7 @@ const anchor = {position:{x:3,y:1,z:5},rotation:identity};
     assert.equal(r.S.state().offset.y, .35);
     r.S.adjust('yaw', NaN); assert.equal(r.S.state().yaw, 0);
     r.S.stop(true); assert.deepEqual(r.end(), {x:1,y:2,z:3});
-    assert.equal(r.A.collisionsEnabled, false); assert.equal(r.A.hmdLeanRecenterEnabled, true);
+    assert.equal(r.A.collisionsEnabled, true); assert.equal(r.A.hmdLeanRecenterEnabled, true);
     assert.equal(Object.keys(r.installed).length, 0);
     r.S.stop(true); assert(r.S.start(anchor)); assert.equal(r.S.state().offset.y, .35);
     r.S.reset(); assert.equal(r.pinned().y, 1); r.S.stop(true);
