@@ -30,10 +30,11 @@
 <p id="notice" role="status" aria-live="polite">Choose a pose, then sit where you are or pick a seat surface.</p>
 <div class="exitbar"><button class="stand" data-action="stand" id="stand">Stand up</button>
 <footer>Adjustments save automatically for this avatar and seat.<br>Desktop: Ctrl + Shift + S to stand. In VR, use Stand up.<br><span id="bridge">Connecting to Darkride…</span></footer></div>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
 <script>
 (function(){
  'use strict';
- var bridge=null;
+ var bridge=null,opening=false;
  function send(data){if(!bridge)return;data.app='darkride-sit';bridge.emitWebEvent(JSON.stringify(data));}
  document.querySelectorAll('[data-pose]').forEach(function(b){b.onclick=function(){send({action:'pose',id:b.dataset.pose});};});
  document.querySelectorAll('[data-action]').forEach(function(b){b.onclick=function(){send({action:b.dataset.action});};});
@@ -51,7 +52,10 @@
   document.getElementById('yaw').textContent=s.yaw+'°';
  }
  document.querySelectorAll('[data-axis],#reset,#stand').forEach(function(b){b.disabled=true;});
- var tries=0,timer=setInterval(function(){if(typeof EventBridge==='undefined'){if(++tries===30)document.getElementById('bridge').textContent='Preview only — run sit-hud.js in Darkride to connect.';return;}
+ var tries=0,timer=setInterval(function(){if(typeof EventBridge==='undefined'){
+  // Some tablet views expose Qt's channel without creating the EventBridge alias.
+  if(!opening&&typeof QWebChannel!=='undefined'&&typeof qt!=='undefined'&&qt.webChannelTransport){opening=true;new QWebChannel(qt.webChannelTransport,function(channel){window.EventBridge=channel.objects.eventBridge;});}
+  if(++tries===30)document.getElementById('bridge').textContent='Preview only — run sofa-app.js in Darkride to connect.';return;}
   clearInterval(timer);bridge=EventBridge;bridge.scriptEventReceived.connect(render);document.getElementById('bridge').textContent='Personal seat · no shared seat reservation';send({action:'ready'});
  },100);
 }());

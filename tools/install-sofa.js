@@ -40,7 +40,10 @@
             try{
                 var c=JSON.parse(p.userData).robotdollySit;
                 if(!c||c.sofaID!==sofa.id)return;
-                if(id===controllerID){Entities.editEntity(id,{serverScripts:Script.resolvePath('../seat-server.js')});updated.push(id);}
+                if(id===controllerID){
+                    c.seats.forEach(function(s){s.rotation=Quat.fromPitchYawRollDegrees(0,180,0);});
+                    Entities.editEntity(id,{serverScripts:Script.resolvePath('../seat-server.js'),userData:JSON.stringify({robotdollySit:c})});updated.push(id);
+                }
                 else if(c.controllerID===controllerID&&/^Robot Dolly sofa SIT [12]$/.test(p.name)){
                     Entities.editEntity(id,{script:Script.resolvePath('../seat-point.js')});updated.push(id);
                 }
@@ -64,7 +67,7 @@
     var seats=[-1,1].map(function(side,i){return {
         name:i===0?'Sofa / seat 1':'Sofa / seat 2',
         position:{x:center.x+side*d.x*.22,y:center.y-d.y*.08,z:center.z+d.z*.14},
-        rotation:{x:0,y:0,z:0,w:1}
+        rotation:Quat.fromPitchYawRollDegrees(0,180,0)
     };});
     report({stage:'before',sofa:sofa,seats:seats});
     try{
