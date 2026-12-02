@@ -7,8 +7,12 @@
     function valid(id) { return id && !/^\{?0{8}-0{4}-0{4}-0{4}-0{12}\}?$/.test(String(id)); }
     function report(body) {
         print('ROBOTDOLLY_SOFA_INSTALL ' + JSON.stringify(body));
-        // Optional local receipt for a supervised installation, never a runtime dependency.
-        try { var x = new XMLHttpRequest(); x.open('POST','http://127.0.0.1:8787/result',true); x.setRequestHeader('Content-Type','application/json'); x.send(JSON.stringify(body)); } catch(e) {}
+    }
+    function installApp(){
+        ScriptDiscoveryService.getRunning().forEach(function(s){
+            if(/^https:\/\/raw\.githubusercontent\.com\/judasshuffle\/robotdolly-sit-script\/[^/]+\/sofa-app\.js$/.test(s.url))ScriptDiscoveryService.stopScript(s.url,false);
+        });
+        Script.load(Script.resolvePath('../sofa-app.js'));
     }
     function fail(message) {
         report({ok:false,error:message,created:made});
@@ -46,6 +50,7 @@
         Script.setTimeout(function(){
             Entities.getServerScriptStatus(controllerID,function(success,running,status,error){
                 print('ROBOTDOLLY_SOFA_SERVER_STATUS '+JSON.stringify({success:success,running:running,status:status,error:error}));
+                if(running)installApp();
                 Window.alert(running?'Robot Dolly Sit updated the existing seats. The reservation server is running. Click SIT 1 or SIT 2.':'Seat scripts updated, but the reservation server is not running: '+String(error||status));
                 Script.stop();
             });
@@ -80,6 +85,7 @@
             var result={ok:true,sofaID:sofa.id,controllerID:controller,pointIDs:points,entities:saved};
             report(result);done=true;
             print('ROBOTDOLLY_SOFA_TWO_SEATS_READY '+sofa.id);
+            installApp();
             Window.alert('Robot Dolly Sit added two places to the sofa. Click SIT 1 or SIT 2 to sit and open your pose HUD. Each place can hold one person.');
             Script.stop();
         },2500);

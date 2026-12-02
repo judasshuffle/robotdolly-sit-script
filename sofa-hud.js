@@ -1,8 +1,8 @@
 'use strict';
 module.exports.open = function (session, onStand, E) {
-    // Native interfaces are supplied by the entity script, rather than looked up
+    // Native interfaces are supplied by the visitor app, rather than looked up
     // in a CommonJS module's isolated global object. Use the supported tablet app
-    // surface for both desktop and VR; entity scripts need no window constructor.
+    // surface for both desktop and VR.
     var tablet = E.tablet, page = 'data:text/html;charset=utf-8,' + encodeURIComponent(E.html);
     var shown = false, closed = false, button = null;
     function render(state) {

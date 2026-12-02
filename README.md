@@ -16,21 +16,29 @@ normal head/hand tracking graph. This never uses the full animation override
 which bypasses tracking. Real headset hand alignment still needs a VR test.
 Jump or Ctrl+Shift+S also releases a shared seat, even if the HUD fails to open.
 
-## Install on Dan's sofa
+## Install on Judas's sofa
 
 Stand within 12 metres of the sofa and load [tools/install-sofa.js](./tools/install-sofa.js)
 using the raw GitHub URL of a specific commit in **Running Scripts > From URL**.
 The installer finds the supplied sofa model, adds a hidden reservation controller
 and two small `SIT 1` / `SIT 2` labels, then stops. Running it again detects the
-existing controller and avoids making duplicate seats. Click either label to sit.
+existing controller and avoids making duplicate seats. It also installs the
+visitor app, [sofa-app.js](./sofa-app.js), from the same GitHub commit. Click either label to sit.
 Initial seat positions use the sofa's dimensions; each sitter can fine-adjust them.
-The optional loopback installation receipt is used only during supervised setup.
+
+Each visitor must install [sofa-app.js](./sofa-app.js) once using its raw GitHub
+commit URL in **Running Scripts > From URL**. Keep it running. Darkride reserves
+avatar animation access for the visitor's own scripts, so world entity scripts
+cannot provide this pose HUD by themselves. The app responds to your native
+click on a tagged seat label; it does not accept world messages commanding your avatar.
 
 ## Files
 
-- [seat-point.js](./seat-point.js): click target, creates the visitor's local session.
+- [sofa-app.js](./sofa-app.js): visitor-owned app handling native seat clicks.
+- [seat-point.js](./seat-point.js): inert furniture marker, with no avatar control.
 - [seat-server.js](./seat-server.js): authoritative two-place reservation service.
-- [seat-rider.js](./seat-rider.js): reservation client and lifetime management.
+- [seat-client.js](./seat-client.js): visitor-side reservation client and lifetime management.
+- [seat-rider.js](./seat-rider.js): retired entity entry, cleans up old local riders.
 - [seat-session.js](./seat-session.js): native seating, pose changes and restoration.
 - [sofa-hud.js](./sofa-hud.js): desktop/VR HUD adapter.
 - [sit-hud.html](./sit-hud.html): HUD source.
@@ -48,6 +56,7 @@ node build-hud.cjs
 node test-seat-session.cjs
 node test-seat-server.cjs
 node test-seat-rider.cjs
+node test-sofa-app.cjs
 ```
 
 Animations are supplied by the installed viewer; none are redistributed here.

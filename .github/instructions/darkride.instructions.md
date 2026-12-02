@@ -1,0 +1,14 @@
+---
+description: Darkride visitor app and furniture script boundaries
+applyTo: '**/*.js'
+---
+
+Darkride reserves avatar animation wrappers for visitor-owned scripts. A local
+entity created by a world script still runs in world context: do not use that
+as an avatar controller. Keep native animation calls in the explicitly installed
+visitor app. Handle native user clicks there and validate tagged furniture;
+do not accept world messages as instructions to move the visitor's avatar.
+
+Browser HUD mocks cannot verify these native access restrictions. Verify the
+installed viewer's log and run the visitor-side seating/pose/standing smoke check.
+Native interfaces used by CommonJS modules must be passed in explicitly.
