@@ -70,4 +70,8 @@
         }catch(e){print('ROBOTDOLLY_SIT_ERROR stage='+stage+' '+String(e)+' '+String(e.stack||'')+' line='+String(e.lineNumber||''));close(false);}
     };
     this.unload=function(){close(false);};
+    this.stand=function(){close(true);};
+    this.pose=function(entityID,params){
+        if(session&&!waiting&&!closed)print('ROBOTDOLLY_SIT_POSE '+String(params&&params[0])+' '+session.select(String(params&&params[0])));
+    };
 });
