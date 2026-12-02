@@ -52,7 +52,7 @@ module.exports.create = function (E, initialConfig, onClose) {
         if(waiting){
             // Bundled FBX parsing can take a moment after first prefetch. Retry only while unreserved.
             if(Date.now()-beginAt>18000){
-                var reason=session.ready()?'The sofa reservation server did not respond.':'The bundled sitting animation is unavailable.';
+                var reason=session.ready()?'The seat reservation server did not respond.':'The bundled sitting animation is unavailable.';
                 print('ROBOTDOLLY_SIT_TIMEOUT '+reason);close(false);Window.alert(reason);return;
             }
             if(++attempts>=2 && session.ready())rpc('reserve',[token,String(config.index)]);
@@ -64,7 +64,7 @@ module.exports.create = function (E, initialConfig, onClose) {
             token=String(Uuid.generate());channel='robotdolly.sit.'+config.controllerID;
             stage='session module';var Core=Script.require(Script.resolvePath('seat-session.js'));
             session=Core.create({MyAvatar:MyAvatar,Script:Script,AnimationCache:AnimationCache,Settings:Settings,Entities:Entities,Quat:Quat,Vec3:Vec3,Uuid:Uuid,location:location},function(s){if(hud)hud.render(s);});
-            session.tell('Reserving your sofa seat…');beginAt=Date.now();
+            session.tell('Reserving your seat…');beginAt=Date.now();
             stage='reservation signals';
             Messages.subscribe(channel);Messages.messageReceived.connect(receive);
             Script.update.connect(update);location.hostChanged.connect(leaving);MyAvatar.onLoadComplete.connect(leaving);

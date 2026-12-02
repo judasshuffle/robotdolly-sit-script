@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robot Dolly / Seat setup</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,sans-serif;background:#121a23;color:#edf1f5}*{box-sizing:border-box}body{max-width:520px;margin:auto;padding:22px}small{color:#a8b6c4}h1{font-size:25px;margin:6px 0 16px}h2{font-size:17px;color:#e5cb9d;overflow-wrap:anywhere}.intro{font-size:13px;line-height:1.5;color:#a8b6c4}button,input{font:inherit;border-radius:8px;border:1px solid #425160;color:#edf1f5;background:#202d3a;min-height:44px;padding:10px}button{cursor:pointer}button:hover{background:#304253}button:disabled,input:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ead5a9;outline-offset:2px}.full{width:100%}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}label{font-size:13px;color:#c2ccd5;display:flex;flex-direction:column;gap:7px}input{width:100%}.primary{background:#dac090;border-color:#dac090;color:#18222b;font-weight:bold}.primary:hover{background:#f0d4a2}.row{display:flex;gap:9px}.row button{flex:1}#notice{min-height:45px;font-size:13px;line-height:1.5;color:#dfc695;margin:16px 0}.foot{font-size:12px;color:#9eafbe;line-height:1.5;border-top:1px solid #33404d;padding-top:14px;margin-top:20px}
+</style></head><body>
+<small>ROBOT DOLLY</small><h1>Seat setup.</h1><p class="intro">Give a chair, sofa or bench its own places to sit.</p>
+<button class="full" id="pick">Choose furniture in the world</button><h2 id="name">No furniture selected</h2>
+<div class="fields">
+<label>Number of sitters<input id="count" type="number" min="1" max="12" step="1" value="1"></label>
+<label>Space between sitters (cm)<input id="spacing" type="number" min="10" max="250" step="2" value="60"></label>
+<label>Seat height (cm)<input id="height" type="number" min="-500" max="500" step="2" value="0"></label>
+<label>Forward / back (cm)<input id="depth" type="number" min="-1000" max="1000" step="2" value="0"></label>
+<label>Left / right (cm)<input id="x" type="number" min="-1000" max="1000" step="2" value="0"></label>
+<label>Facing direction (degrees)<input id="yaw" type="number" min="-360" max="360" step="5" value="180"></label>
+</div>
+<small>Position is measured from the controller cube. SIT labels lie flat at seat height.</small>
+<p id="notice" role="status" aria-live="polite">Connecting to Darkride…</p>
+<div class="row"><button id="reload">Reload saved</button><button id="save" class="primary">Save with furniture</button></div>
+<p class="foot">Shared settings are stored on a 20 cm controller cube parented to the furniture. Hide it manually in Build whenever you like. Move the furniture and its seats move with it. Copy the controller together with its child labels to reuse it.<br><br>Everyone must stand before the layout changes. Visitors keep their own personal comfort adjustments in the sitting HUD.</p>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script><script>
+(function(){'use strict';var bridge=null,opening=false,fields=['count','spacing','height','depth','x','yaw'];
+function send(m){if(bridge){m.app='robotdolly-seat-setup';bridge.emitWebEvent(JSON.stringify(m));}}
+function render(raw){var s;try{s=typeof raw==='string'?JSON.parse(raw):raw;}catch(e){return;}if(!s||s.app!=='robotdolly-seat-setup'||s.kind!=='state')return;
+document.getElementById('name').textContent=s.name;document.getElementById('notice').textContent=s.notice;
+fields.forEach(function(k){var el=document.getElementById(k);el.disabled=!s.layout||s.busy;if(s.layout)el.value=Math.round(s.layout[k]*(k==='count'||k==='yaw'?1:100)*100)/100;});
+document.getElementById('save').disabled=!s.layout||s.busy;document.getElementById('reload').disabled=!s.installed||s.busy;document.getElementById('pick').disabled=s.busy;}
+document.getElementById('pick').onclick=function(){send({action:'pick'});};document.getElementById('reload').onclick=function(){send({action:'reload'});};
+document.getElementById('save').onclick=function(){var v={};fields.forEach(function(k){v[k]=Number(document.getElementById(k).value)/(k==='count'||k==='yaw'?1:100);});send({action:'save',layout:v});};
+document.querySelectorAll('button,input').forEach(function(e){e.disabled=true;});
+var t=setInterval(function(){if(typeof EventBridge==='undefined'){if(!opening&&typeof QWebChannel!=='undefined'&&typeof qt!=='undefined'&&qt.webChannelTransport){opening=true;new QWebChannel(qt.webChannelTransport,function(c){window.EventBridge=c.objects.eventBridge;});}return;}
+clearInterval(t);bridge=EventBridge;bridge.scriptEventReceived.connect(render);send({action:'ready'});},100);
+}());</script></body></html>

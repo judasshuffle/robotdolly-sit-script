@@ -42,7 +42,7 @@
  function render(raw){var s;try{s=typeof raw==='string'?JSON.parse(raw):raw;}catch(e){return;}if(!s||s.app!=='darkride-sit'||s.kind!=='state')return;
   document.querySelectorAll('[data-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pose===s.pose));});
   document.getElementById('badge').textContent=s.seated?'SEATED':'PERSONAL SEAT';
-  if(s.shared){document.getElementById('badge').textContent=s.seated?'SOFA SEAT':'RESERVING';document.getElementById('here').parentElement.style.display='none';document.getElementById('bridge').textContent='Two people · one reserved place each';}
+  if(s.shared){document.getElementById('badge').textContent=s.seated?'SEATED':'RESERVING';document.getElementById('here').parentElement.style.display='none';document.getElementById('bridge').textContent='One reserved place for each sitter';}
   document.getElementById('seat').textContent=s.seated?s.seatName:'Your head and hands stay yours.';
   document.getElementById('notice').textContent=s.notice;
   document.getElementById('pick').textContent=s.picking?'Cancel picking':'Pick a seat';
