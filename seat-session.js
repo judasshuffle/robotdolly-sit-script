@@ -4,7 +4,7 @@ var POSES = [
     {id: 'sit1', label: 'Sit 1', file: 'sitting_idle.fbx', end: 800},
     {id: 'sit2', label: 'Sit 2', file: 'sitting_idle02.fbx', end: 800},
     {id: 'sit3', label: 'Sit 3', file: 'sitting_idle03.fbx', end: 800},
-    {id: 'passenger', label: 'Passenger', file: 'vehicle_sitting_idle.fbx', end: 350}
+    {id: 'passenger', label: 'Passenger', file: 'sitting_idle04.fbx', end: 800}
 ];
 function finite(v) { return typeof v === 'number' && isFinite(v); }
 function vector(v) { return v && finite(v.x) && finite(v.y) && finite(v.z); }

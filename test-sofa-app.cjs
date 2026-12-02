@@ -3,14 +3,17 @@ function signal(){const f=new Set();return{connect:x=>f.add(x),disconnect:x=>f.d
 const mouse=signal(),ending=signal(),alerts=[],configs=[];
 let closeCount=0,onClose;
 const sofa='sofa',controller='controller',config={sofaID:sofa,controllerID:controller,index:0};
-const props={label:{name:'Robot Dolly sofa SIT 1',parentID:sofa,position:{x:1,y:0,z:0},userData:JSON.stringify({robotdollySit:config})},
- controller:{name:'Robot Dolly sofa seat controller',parentID:sofa,userData:JSON.stringify({robotdollySit:{sofaID:sofa}})}};
+// Native entity IDs may be UUID objects, while JSON userData contains strings.
+const uuid={toString:()=>sofa};
+const props={label:{name:'Robot Dolly sofa SIT 1',parentID:uuid,position:{x:1,y:0,z:0},userData:JSON.stringify({robotdollySit:config})},
+ controller:{name:'Robot Dolly sofa seat controller',parentID:uuid,userData:JSON.stringify({robotdollySit:{sofaID:sofa}})}};
 const E={MyAvatar:{position:{x:0,y:0,z:0}},Entities:{mousePressOnEntity:mouse,getEntityProperties:id=>props[id]||{}},
  Script:{resolvePath:p=>p,scriptEnding:ending,require:()=>({create:(e,c,done)=>{configs.push(c);onClose=done;return{close:()=>{closeCount++;done();}};}})},
  Vec3:{distance:(a,b)=>Math.abs(a.x-b.x)},Window:{alert:m=>alerts.push(m)},print:()=>{}};
 for(const key of ['Messages','Controller','location','Uuid','AnimationCache','Settings','Quat','Tablet','HMD'])E[key]={};
 vm.runInNewContext(fs.readFileSync(__dirname+'/sofa-app.js','utf8'),E);
 mouse.emit('unrelated',{});mouse.emit('label',{isLeftButton:false});assert.equal(configs.length,0);
+mouse.emit('label',{button:'Secondary'});assert.equal(configs.length,0);
 mouse.emit('label',{isLeftButton:true});assert.equal(configs.length,1);
 mouse.emit('label',{});assert.equal(configs.length,1);assert.match(alerts.pop(),/Stand/);
 onClose();props.label.parentID='other';mouse.emit('label',{});assert.equal(configs.length,1);

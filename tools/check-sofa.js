@@ -29,7 +29,8 @@
         }
         checking=true;print('ROBOTDOLLY_SOFA_CHECK_SEATED '+(index+1));
         var posesOK=client.pose('sit2');
-        Script.setTimeout(function(){posesOK=client.pose('passenger')&&posesOK;},500);
+        print('ROBOTDOLLY_SOFA_CHECK_POSE sit2 '+posesOK+' '+JSON.stringify(client.state()));
+        Script.setTimeout(function(){var ok=client.pose('passenger');posesOK=ok&&posesOK;print('ROBOTDOLLY_SOFA_CHECK_POSE passenger '+ok+' '+JSON.stringify(client.state()));},500);
         Script.setTimeout(function(){client.close(true);client=null;},1000);
         Script.setTimeout(function(){
             if(MyAvatar.isSeated()){finish('Stand did not release seat '+(index+1));return;}
