@@ -21,3 +21,9 @@ The WebAssembly JS loader rewrites literal `Script.resolvePath`/`Script.require`
 calls even inside qualified expressions. Pass resolved URLs and page modules
 from the root script into helpers; `E.Script.resolvePath(...)` is incorrectly
 rewritten to a missing member on `E` by that loader.
+
+`Script.load` creates a transient, non-user-loaded script in this viewer. An
+installer must use `ScriptDiscoveryService.loadOneScript` for a visitor app that
+should resume after restart, or have it loaded directly through Running Scripts.
+Supervised seat diagnostics should suppress their HUD so engine teardown cannot
+leave abandoned tablet buttons. Verify collisions are enabled after standing.

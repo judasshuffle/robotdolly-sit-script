@@ -6,8 +6,8 @@
     var L=Script.require(Script.resolvePath('../seat-layout.js'));
     var B=Script.require(Script.resolvePath('../seat-builder.js')).create(E,L);
     var oldApps=[],started=false;
-    function app(){started=true;Script.load(Script.resolvePath('../sofa-app.js'));}
-    function fail(e){print('ROBOTDOLLY_SOFA_INSTALL_ERROR '+String(e));if(!started&&oldApps.length)Script.load(oldApps[oldApps.length-1]);Window.alert('Seat setup: '+String(e));Script.stop();}
+    function app(){started=true;ScriptDiscoveryService.loadOneScript(Script.resolvePath('../sofa-app.js'));}
+    function fail(e){print('ROBOTDOLLY_SOFA_INSTALL_ERROR '+String(e));if(!started&&oldApps.length)ScriptDiscoveryService.loadOneScript(oldApps[oldApps.length-1]);Window.alert('Seat setup: '+String(e));Script.stop();}
     try{
         var sofas=Entities.findEntities(MyAvatar.position,12).map(function(id){return Entities.getEntityProperties(id,['id','modelURL','position']);}).filter(function(p){return p.modelURL===MODEL;});
         sofas.sort(function(a,b){return Vec3.distance(MyAvatar.position,a.position)-Vec3.distance(MyAvatar.position,b.position);});
