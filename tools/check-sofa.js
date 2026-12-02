@@ -12,7 +12,9 @@
     function finish(error){
         if(finished)return;finished=true;cleanup();
         print('ROBOTDOLLY_SOFA_CHECK '+JSON.stringify({ok:!error,error:error||'',results:results}));
-        Window.alert(error?'Seat test: '+error:results.length+' places passed seating, pose switching and standing.');Script.stop();
+        Window.alert(error?'Seat test: '+error:results.length+' places passed seating, pose switching and standing.');
+        // Give the UI thread time to process the final HUD button removal.
+        Script.setTimeout(function(){Script.stop();},500);
     }
     if(MyAvatar.isSeated()){finish('Stand up before running this test.');return;}
     var controllers=Entities.findEntities(MyAvatar.position,12).map(function(id){return Entities.getEntityProperties(id,['id','name','parentID','userData','position']);})
