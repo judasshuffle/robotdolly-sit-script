@@ -29,7 +29,7 @@ function create(E, changed) {
         s = s || {};
         offset = {x: 0, y: 0, z: 0}; yaw = 0;
         if (vector(s.offset)) ['x', 'y', 'z'].forEach(function (a) { offset[a] = clamp(s.offset[a], -.35, .35); });
-        if (finite(s.yaw)) yaw = clamp(s.yaw, -45, 45);
+        if (finite(s.yaw)) yaw = clamp(s.yaw, -180, 180);
     }
     function save() { if (session) E.Settings.setValue(settingsKey, JSON.stringify({offset: offset, yaw: yaw})); }
     function frame(anchor) {
@@ -109,11 +109,12 @@ function create(E, changed) {
     }
     function adjust(axis, amount) {
         if (!session || !finite(amount) || ['x', 'y', 'z', 'yaw'].indexOf(axis) < 0) return;
-        if (axis === 'yaw') yaw = clamp(yaw + clamp(amount, -5, 5), -45, 45);
+        if (axis === 'yaw') yaw = clamp(yaw + clamp(amount, -5, 5), -180, 180);
         else offset[axis] = clamp(offset[axis] + clamp(amount, -.02, .02), -.35, .35);
         update(); save(); tell();
     }
     function reset() { if (!session) return; offset = {x: 0, y: 0, z: 0}; yaw = 0; update(); save(); tell(); }
-    return {state: state, tell: tell, select: select, start: start, stop: stop, update: update, adjust: adjust, reset: reset};
+    function ready() { try { return !!available(pose); } catch (e) { return false; } }
+    return {state: state, tell: tell, select: select, start: start, stop: stop, update: update, adjust: adjust, reset: reset, ready: ready};
 }
 module.exports = {create: create, poses: POSES, vector: vector};

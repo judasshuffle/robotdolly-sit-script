@@ -36,7 +36,7 @@
         if(waiting){
             // Bundled FBX parsing can take a moment after first prefetch. Retry only while unreserved.
             if(Date.now()-beginAt>18000){session.tell('The seat did not respond. Please try again.');close(false);return;}
-            if(++attempts>=2)rpc('reserve',[token,String(config.index)]);
+            if(++attempts>=2 && session.ready())rpc('reserve',[token,String(config.index)]);
         }else rpc('heartbeat');
     }
     this.preload=function(entityID){

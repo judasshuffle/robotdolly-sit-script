@@ -15,6 +15,16 @@ Native `beginSit` / `endSit` and seated animation role overrides preserve the
 normal head/hand tracking graph. This never uses the full animation override
 which bypasses tracking. Real headset hand alignment still needs a VR test.
 
+## Install on Dan's sofa
+
+Stand within 12 metres of the sofa and load [tools/install-sofa.js](./tools/install-sofa.js)
+using the raw GitHub URL of a specific commit in **Running Scripts > From URL**.
+The installer finds the supplied sofa model, adds a hidden reservation controller
+and two small `SIT 1` / `SIT 2` labels, then stops. Running it again detects the
+existing controller and avoids making duplicate seats. Click either label to sit.
+Initial seat positions use the sofa's dimensions; each sitter can fine-adjust them.
+The optional loopback installation receipt is used only during supervised setup.
+
 ## Files
 
 - [seat-point.js](./seat-point.js): click target, creates the visitor's local session.
