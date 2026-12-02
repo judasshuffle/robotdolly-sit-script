@@ -14,6 +14,7 @@ entities provide the click targets and reservation server.
 Native `beginSit` / `endSit` and seated animation role overrides preserve the
 normal head/hand tracking graph. This never uses the full animation override
 which bypasses tracking. Real headset hand alignment still needs a VR test.
+Jump or Ctrl+Shift+S also releases a shared seat, even if the HUD fails to open.
 
 ## Install on Dan's sofa
 
@@ -46,6 +47,7 @@ The HTML is packaged as a module because GitHub raw serves HTML as plain text.
 node build-hud.cjs
 node test-seat-session.cjs
 node test-seat-server.cjs
+node test-seat-rider.cjs
 ```
 
 Animations are supplied by the installed viewer; none are redistributed here.

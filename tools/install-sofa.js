@@ -29,7 +29,29 @@
         if(p.name!==PREFIX+'seat controller')return false;
         try{return JSON.parse(p.userData).robotdollySit.sofaID===sofa.id;}catch(e){return false;}
     });
-    if(existing.length){report({ok:true,alreadyInstalled:true,sofaID:sofa.id,controllerID:existing[0].id});Window.alert('Robot Dolly Sit is already installed on this sofa. Click SIT 1 or SIT 2.');Script.stop();return;}
+    if(existing.length){
+        var controllerID=existing[0].id,updated=[];
+        children.forEach(function(id){
+            var p=Entities.getEntityProperties(id,['name','userData']);
+            try{
+                var c=JSON.parse(p.userData).robotdollySit;
+                if(!c||c.sofaID!==sofa.id)return;
+                if(id===controllerID){Entities.editEntity(id,{serverScripts:Script.resolvePath('../seat-server.js')});updated.push(id);}
+                else if(c.controllerID===controllerID&&/^Robot Dolly sofa SIT [12]$/.test(p.name)){
+                    Entities.editEntity(id,{script:Script.resolvePath('../seat-point.js')});updated.push(id);
+                }
+            }catch(e){}
+        });
+        print('ROBOTDOLLY_SOFA_UPDATED '+JSON.stringify({sofaID:sofa.id,controllerID:controllerID,updated:updated}));
+        Script.setTimeout(function(){
+            Entities.getServerScriptStatus(controllerID,function(success,running,status,error){
+                print('ROBOTDOLLY_SOFA_SERVER_STATUS '+JSON.stringify({success:success,running:running,status:status,error:error}));
+                Window.alert(running?'Robot Dolly Sit updated the existing seats. The reservation server is running. Click SIT 1 or SIT 2.':'Seat scripts updated, but the reservation server is not running: '+String(error||status));
+                Script.stop();
+            });
+        },2000);
+        return;
+    }
     if(!Entities.canRez()){fail('You need entity creation permission in this domain to add the sofa seats.');return;}
     var d=sofa.dimensions,r=sofa.registrationPoint||{x:.5,y:.5,z:.5};
     if(!d || d.x<.7 || d.y<.2 || d.z<.3){fail('Unexpected sofa dimensions. No entities were added.');return;}
