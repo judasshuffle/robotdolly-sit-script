@@ -36,7 +36,7 @@ module.exports.create=function(E,L){
                 root=E.Entities.addEntity({type:'Box',name:'Robot Dolly seat controller',parentID:s.furniture.id,
                     localPosition:{x:0,y:0,z:0},localRotation:{x:0,y:0,z:0,w:1},dimensions:{x:.2,y:.2,z:.2},
                     visible:true,color:{red:65,green:183,blue:183},alpha:.45,collisionless:true,dynamic:false,ignorePickIntersection:false,grab:{grabbable:false},
-                    userData:JSON.stringify(user),serverScripts:E.Script.resolvePath('seat-server.js')});
+                    userData:JSON.stringify(user),serverScripts:E.serverURL});
                 if(!valid(root))throw Error('The domain did not allow a seat controller to be created.');newRoot=true;
             }
             // Include legacy labels still parented directly to the furniture.

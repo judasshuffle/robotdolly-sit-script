@@ -5,7 +5,7 @@ function scene(){
  const items={model},clone=x=>JSON.parse(JSON.stringify(x));
  const Q={fromPitchYawRollDegrees:(p,y,r)=>{const x=p*Math.PI/360,z=y*Math.PI/360;return{x:Math.sin(x)*Math.cos(z),y:Math.cos(x)*Math.sin(z),z:-Math.sin(x)*Math.sin(z),w:Math.cos(x)*Math.cos(z)};},
   multiply:(a,b)=>({x:a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y:a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z:a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w,w:a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z})};
- const E={MyAvatar:{position:{x:0,y:0,z:0}},Vec3:{distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)},Quat:Q,Uuid:{generate:()=>`revision${++seq}`},Script:{resolvePath:p=>p},print:()=>{},
+ const E={serverURL:'seat-server.js',MyAvatar:{position:{x:0,y:0,z:0}},Vec3:{distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)},Quat:Q,Uuid:{generate:()=>`revision${++seq}`},Script:{resolvePath:p=>p},print:()=>{},
   Entities:{getEntityProperties:id=>clone(items[String(id)]||{}),getChildrenIDs:id=>Object.values(items).filter(p=>L.same(p.parentID,id)).map(p=>p.id),canRez:()=>permission,
    addEntity:p=>{if(fail&&p.type==='Text')return'{00000000-0000-0000-0000-000000000000}';const id='entity'+(++seq);items[id]={id,...clone(p),position:{x:0,y:0,z:0}};return id;},
    editEntity:(id,p)=>{if(!items[id])return null;Object.assign(items[id],clone(p));return id;},deleteEntity:id=>delete items[id]}};

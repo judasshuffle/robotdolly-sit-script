@@ -2,7 +2,7 @@
 (function(){
     'use strict';
     var MODEL='https://raw.githubusercontent.com/judasshuffle/robotdolly-world-assets/main/assets/texture-repair/texture-repair-20261020/abdc07dfa0090a2f5462/model.fbx';
-    var E={Entities:Entities,Script:Script,MyAvatar:MyAvatar,Vec3:Vec3,Quat:Quat,Uuid:Uuid,print:print};
+    var E={Entities:Entities,Script:Script,MyAvatar:MyAvatar,Vec3:Vec3,Quat:Quat,Uuid:Uuid,print:print,serverURL:Script.resolvePath('../seat-server.js')};
     var L=Script.require(Script.resolvePath('../seat-layout.js'));
     var B=Script.require(Script.resolvePath('../seat-builder.js')).create(E,L);
     var oldApps=[],started=false;
@@ -13,6 +13,7 @@
         sofas.sort(function(a,b){return Vec3.distance(MyAvatar.position,a.position)-Vec3.distance(MyAvatar.position,b.position);});
         if(!sofas.length)throw Error("Move within 12 metres of Judas's sofa to upgrade it.");
         var snapshot=B.describe(sofas[0].id),layout=snapshot.layout,legacy=!!(snapshot.controller&&L.data(snapshot.controller).version!==2);
+        print('ROBOTDOLLY_SOFA_CONFIG '+JSON.stringify({furnitureID:String(sofas[0].id),controllerID:snapshot.controller?String(snapshot.controller.id):'',layout:layout}));
         B.allowed(snapshot);
         ScriptDiscoveryService.getRunning().forEach(function(s){
             if(/^https:\/\/raw\.githubusercontent\.com\/judasshuffle\/robotdolly-sit-script\/[^/]+\/sofa-app\.js$/.test(s.url)){oldApps.push(s.url);ScriptDiscoveryService.stopScript(s.url,false);}

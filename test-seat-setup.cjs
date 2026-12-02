@@ -8,7 +8,7 @@ const tablet={webEventReceived:web,screenChanged:screen,addButton:()=>({clicked}
  gotoWebScreen:url=>screen.emit('Web',url),gotoHomeScreen:()=>screen.emit('Home',''),emitScriptEvent:s=>states.push(JSON.parse(s))};
 const B={create:()=>({describe:()=>JSON.parse(JSON.stringify(snapshot)),allowed:()=>{},read:()=>({id:'cube',position:{x:0,y:0,z:0},userData:JSON.stringify({robotdollySit:{kind:'controller'}})}),
  apply:(id,v)=>{mutations++;snapshot.layout=v;return{controllerID:'cube',revision:'new',count:v.count};}})};
-const E={Tablet:{getTablet:()=>tablet},HMD:{active:false,displayModeChanged:display},MyAvatar:{position:{x:0,y:0,z:0},sessionUUID:'visitor'},
+const E={setupHTML:'<html></html>',Tablet:{getTablet:()=>tablet},HMD:{active:false,displayModeChanged:display},MyAvatar:{position:{x:0,y:0,z:0},sessionUUID:'visitor'},
  Script:{require:()=>'<html></html>',resolvePath:p=>p,setTimeout:f=>{const id=++seq;timeouts.set(id,f);return id;},clearTimeout:id=>timeouts.delete(id),
  setInterval:f=>{const id=++seq;intervals.set(id,f);return id;},clearInterval:id=>intervals.delete(id)},Uuid:{generate:()=>String(++seq)},print:()=>{},
  Messages:{messageReceived:messages,subscribe:c=>subscriptions.add(c),unsubscribe:c=>subscriptions.delete(c)},

@@ -7,7 +7,10 @@
         AnimationCache:AnimationCache,Settings:Settings,Quat:Quat,Vec3:Vec3,Tablet:Tablet,HMD:HMD};
     var Client=Script.require(Script.resolvePath('seat-client.js'));
     var L=Script.require(Script.resolvePath('seat-layout.js'));
-    try{setup=Script.require(Script.resolvePath('seat-setup.js')).create(E,L,Script.require(Script.resolvePath('seat-builder.js')),function(){return !client;});}
+    try{
+        E.serverURL=Script.resolvePath('seat-server.js');E.setupHTML=Script.require(Script.resolvePath('setup-page.js'));
+        setup=Script.require(Script.resolvePath('seat-setup.js')).create(E,L,Script.require(Script.resolvePath('seat-builder.js')),function(){return !client;});
+    }
     catch(e){print('ROBOTDOLLY_SEAT_SETUP_ERROR '+String(e)+' '+String(e.stack||''));}
     function click(id,event) {
         if(event&&(event.isLeftButton===false||event.button&&event.button!=='Primary'))return;

@@ -16,3 +16,8 @@ Native interfaces used by CommonJS modules must be passed in explicitly.
 `MyAvatar.pinJoint` calls native `resetLookAtRotation`. Calling it each frame
 locks the orbit camera. `beginSit` establishes the hip pin once; maintain the
 seat with avatar transform setters so the visitor keeps camera look control.
+
+The WebAssembly JS loader rewrites literal `Script.resolvePath`/`Script.require`
+calls even inside qualified expressions. Pass resolved URLs and page modules
+from the root script into helpers; `E.Script.resolvePath(...)` is incorrectly
+rewritten to a missing member on `E` by that loader.

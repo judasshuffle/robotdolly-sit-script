@@ -3,7 +3,7 @@ module.exports.create=function(E,L,Builder,canEdit){
     var B=Builder.create(E,L),tablet=E.Tablet.getTablet('com.highfidelity.interface.tablet.system');
     var button=null,selected=null,picking=false,shown=false,closed=false,pending=null;
     var notice='Choose furniture, set its number of sitters, then save.',busy=false;
-    var page='data:text/html;charset=utf-8,'+encodeURIComponent(E.Script.require(E.Script.resolvePath('setup-page.js')));
+    var page='data:text/html;charset=utf-8,'+encodeURIComponent(E.setupHTML);
     function state(){return {app:'robotdolly-seat-setup',kind:'state',name:selected?selected.furniture.name||'Furniture':'No furniture selected',
         layout:selected?selected.layout:null,installed:!!(selected&&selected.controller),picking:picking,busy:busy,notice:notice,maxSeats:L.MAX_SEATS};}
     function render(){if(shown)tablet.emitScriptEvent(JSON.stringify(state()));}
