@@ -37,6 +37,8 @@ module.exports.create = function (E, initialConfig, onClose) {
         var anchor={entityID:r.sofaID,position:r.seat.position,rotation:r.seat.rotation,name:r.seat.name};
         if(!session.start(anchor)){print('ROBOTDOLLY_SIT '+session.state().notice);close(false);return;}
         print('ROBOTDOLLY_SIT_SEATED '+r.index+' '+r.seat.name);
+        // Diagnostic clients exercise seating without leaving UI behind on exit.
+        if(E.suppressHUD)return;
         try {
             hud=Script.require(Script.resolvePath('sofa-hud.js')).open(session,function(){close(true);},{
                 tablet:Tablet.getTablet('com.highfidelity.interface.tablet.system'),

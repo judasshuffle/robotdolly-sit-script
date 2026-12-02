@@ -3,7 +3,7 @@
     'use strict';
     var E={MyAvatar:MyAvatar,Script:Script,Entities:Entities,Messages:Messages,
         Controller:Controller,location:location,Window:Window,print:print,Uuid:Uuid,
-        AnimationCache:AnimationCache,Settings:Settings,Quat:Quat,Vec3:Vec3,Tablet:Tablet,HMD:HMD};
+        AnimationCache:AnimationCache,Settings:Settings,Quat:Quat,Vec3:Vec3,Tablet:Tablet,HMD:HMD,suppressHUD:true};
     var Client=Script.require(Script.resolvePath('../seat-client.js'));
     var L=Script.require(Script.resolvePath('../seat-layout.js'));
     var timer=null,client=null,points=[],index=0,started=0,checking=false,results=[],finished=false;
