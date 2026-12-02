@@ -12,3 +12,7 @@ do not accept world messages as instructions to move the visitor's avatar.
 Browser HUD mocks cannot verify these native access restrictions. Verify the
 installed viewer's log and run the visitor-side seating/pose/standing smoke check.
 Native interfaces used by CommonJS modules must be passed in explicitly.
+
+`MyAvatar.pinJoint` calls native `resetLookAtRotation`. Calling it each frame
+locks the orbit camera. `beginSit` establishes the hip pin once; maintain the
+seat with avatar transform setters so the visitor keeps camera look control.

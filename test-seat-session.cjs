@@ -5,15 +5,16 @@ const Core = require('./seat-session.js');
 const identity = {x: 0, y: 0, z: 0, w: 1};
 const nil = '{00000000-0000-0000-0000-000000000000}';
 function rig() {
-    let seated = false, pinned, end, loading = false, failPin = false;
+    let seated = false, end, loading = false, pins = 0;
+    const camera = {yaw:0,pitch:0};
     const history = [], installed = {}, settings = {}, entities = {};
     const A = {position: {x: 1, y: 2, z: 3}, orientation: identity, parentID: nil,
         skeletonModelURL: 'test-avatar', sessionUUID: 'visitor', collisionsEnabled: false,
         hmdLeanRecenterEnabled: true, isSeated: () => seated, getJointIndex: () => 0,
         getAnimationRoles: () => ['seatedIdle01', 'seatedTalk02', 'seatedLookLeft', 'leftHand', 'rightHand', 'walkFwd'],
-        beginSit: (p, q) => { seated = true; pinned = p; A.collisionsEnabled = false; A.hmdLeanRecenterEnabled = false; },
+        beginSit: (p, q) => { seated = true; A.pinJoint(0,p,q); A.collisionsEnabled = false; A.hmdLeanRecenterEnabled = false; },
         endSit: (p, q) => { seated = false; end = p; },
-        pinJoint: (i, p, q) => { pinned = p; return !failPin; },
+        pinJoint: (i, p, q) => { pins++; A.position=p; A.orientation=q; camera.yaw=0; camera.pitch=0; return true; },
         overrideRoleAnimation: (r, u) => { history.push('set:' + r); assert(!installed[r], 'must restore before replacing'); installed[r] = u; },
         restoreRoleAnimation: r => { history.push('restore:' + r); delete installed[r]; }};
     const E = {MyAvatar: A, Uuid: {NULL: nil}, location: {domainID: 'domain'},
@@ -24,8 +25,8 @@ function rig() {
         Vec3: {sum: (a,b) => ({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z}), multiplyQbyV: (q,v) => v},
         Quat: {multiply: (a,b) => b, fromPitchYawRollDegrees: () => identity}};
     const S = Core.create(E, () => {});
-    return {S, A, E, installed, history, settings, entities, pinned: () => pinned, end: () => end,
-        loading: v => loading = v, failPin: () => failPin = true};
+    return {S, A, E, installed, history, settings, entities, camera, pins:()=>pins, pinned: () => A.position, end: () => end,
+        loading: v => loading = v};
 }
 const anchor = {position:{x:3,y:1,z:5},rotation:identity};
 {
@@ -56,8 +57,19 @@ const anchor = {position:{x:3,y:1,z:5},rotation:identity};
 {
     const r=rig(); r.A.parentID='train'; assert.equal(r.S.start(anchor),false);
     r.A.parentID=nil; r.loading(true); assert.equal(r.S.start(anchor),false);
-    r.loading(false); r.S.start(anchor); r.failPin(); r.S.update(); assert(!r.S.state().seated);
+    r.loading(false); r.S.start(anchor); r.S.stop(true); assert(!r.S.state().seated);
     assert.equal(Object.keys(r.installed).length,0);
+}
+{
+    const r=rig();r.entities.chair={type:'Box',position:{x:10,y:0,z:0},rotation:identity};
+    assert(r.S.start({...anchor,entityID:'chair'}));assert.equal(r.pins(),1);
+    r.camera.yaw=1.3;r.camera.pitch=-.4;
+    for(let i=0;i<120;i++)r.S.update();
+    r.S.select('sit2');r.S.adjust('y',.02);r.entities.chair.position.x=20;r.S.update();
+    assert.deepEqual(r.camera,{yaw:1.3,pitch:-.4},'orbit direction survives frames, poses, adjustment and furniture movement');
+    assert.equal(r.pins(),1,'do not reset native look-at after the initial sit');
+    assert.equal(r.pinned().x,23);assert.equal(r.pinned().y,1.02);assert(r.S.state().seated);
+    r.S.stop(true);
 }
 // Exercise the actual viewer adapter with desktop and HMD surfaces and event messages.
 function adapter(hmd) {

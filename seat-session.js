@@ -105,7 +105,11 @@ function create(E, changed) {
         if (String(E.location.domainID) !== domain || String(A.sessionUUID) !== owner || !A.isSeated()) { stop(false); return; }
         var f = frame(session.anchor);
         if (!f) { stop(true); tell('Seat removed. Returned to your starting position.'); return; }
-        if (!A.pinJoint(A.getJointIndex('Hips'), f.position, f.rotation)) { stop(true); tell('This avatar cannot pin its hips to a seat.'); }
+        // beginSit pins the hips once. pinJoint also calls resetLookAtRotation,
+        // so repeating it here snaps the visitor's orbit camera back every frame.
+        // Pinned hips follow the avatar transform; these setters leave look-at alone.
+        A.position = f.position;
+        A.orientation = f.rotation;
     }
     function adjust(axis, amount) {
         if (!session || !finite(amount) || ['x', 'y', 'z', 'yaw'].indexOf(axis) < 0) return;
